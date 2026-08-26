@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#F7F6F2">
+<title>MVG® — Contact</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Async: a blocking stylesheet link means a stall at Google's end is a
+     blank white page for as long as it lasts. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Jost:wght@200;300;400&family=IBM+Plex+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Jost:wght@200;300;400&family=IBM+Plex+Mono:wght@400;500&display=swap"></noscript>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* Same paper, ink and faces as the project and acting pages — see work.html. */
+:root {
+  --sans:     'Jost', 'Century Gothic', sans-serif;
+  --mono:     'Courier Prime', 'Courier New', monospace;
+  --nav-mono: 'IBM Plex Mono', monospace;
+
+  --paper:    oklch(97.6% 0.004 95);
+  --ink:      oklch(17% 0.012 95);
+  --ink-mid:  oklch(17% 0.012 95 / 0.58);
+  --ink-dim:  oklch(17% 0.012 95 / 0.32);
+  --rule:     oklch(17% 0.012 95 / 0.18);
+
+  --gutter: 5vw;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html { min-height: 100%; cursor: crosshair; }
+
+body {
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--mono);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Paper tooth. Plain opacity, deliberately no mix-blend-mode: a blended
+   full-viewport layer is what used to strand this site on a white screen
+   coming out of the back/forward cache. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* ── NAV ── */
+/* One spec, repeated verbatim on every page — see mvg_directing.html. */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 200;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 22px var(--gutter);
+  font-family: var(--nav-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+.nav-logo { text-decoration: none; color: var(--ink); }
+
+.nav-set { display: flex; align-items: center; gap: 26px; }
+
+.nav-link {
+  text-decoration: none; color: var(--ink); text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.6; transition: opacity 0.2s; cursor: crosshair;
+  /* Padding gives the small type a hit area big enough to actually catch. */
+  padding: 12px 16px;
+  margin: -12px -16px;
+}
+.nav-link:hover, .nav-link:focus-visible { opacity: 1; outline: none; }
+
+/* ── PAGE ── */
+.sheet {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 20vh var(--gutter) 12vh;
+}
+
+/* Each block lifts in on load. `backwards`, never `forwards` from opacity 0:
+   the resting state is visible, and the animation only borrows opacity while
+   it runs — if it never fires, the page is still readable. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+}
+.page-title, .desks > * { animation: rise 0.75s var(--ease) backwards; }
+.page-title       { animation-delay: 0.05s; }
+.desks > *:nth-child(1) { animation-delay: 0.16s; }
+.desks > *:nth-child(2) { animation-delay: 0.26s; }
+
+.page-title {
+  font-family: var(--sans);
+  font-weight: 200;
+  font-size: clamp(40px, 6.2vw, 96px);
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+  text-indent: -0.05em;      /* optical: pull the cap off the margin */
+}
+
+/* Two desks, the same two halves the site is split into. */
+.desks {
+  margin-top: 9vh;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6vw;
+  max-width: 76ch;
+}
+
+.desk {
+  padding-top: 1.4em;
+  border-top: 1px solid var(--rule);
+}
+
+.desk-side {
+  display: block;
+  font-family: var(--nav-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.desk-craft {
+  display: block;
+  margin-top: 0.7em;
+  font-family: var(--mono);
+  font-size: clamp(11px, 0.8vw, 14px);
+  letter-spacing: 0.14em;
+  text-transform: lowercase;
+  color: var(--ink-mid);
+}
+
+.desk-label {
+  display: block;
+  margin-top: 3.4em;
+  font-family: var(--nav-mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  margin-bottom: 0.9em;
+}
+
+.desk-name {
+  display: block;
+  font-family: var(--mono);
+  font-size: clamp(12px, 0.86vw, 15px);
+  line-height: 1.7;
+}
+
+.desk-mail {
+  display: inline-block;
+  margin-top: 0.15em;
+  font-family: var(--mono);
+  font-size: clamp(12px, 0.86vw, 15px);
+  line-height: 1.7;
+  color: var(--ink-mid);
+  text-decoration: none;
+  cursor: url('cursor-hand.png') 12 1, pointer;
+  /* Drawn rather than underlined, so it sits clear of the descenders. */
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition: color 0.3s ease, background-size 0.35s var(--ease);
+}
+.desk-mail:hover, .desk-mail:focus-visible {
+  color: var(--ink);
+  background-size: 100% 1px;
+  outline: none;
+}
+
+@media (max-width: 760px) {
+  :root { --gutter: 7vw; }
+  .sheet { padding-top: 17vh; }
+  .desks { grid-template-columns: 1fr; gap: 6vh; margin-top: 7vh; }
+  .desk-label { margin-top: 2.4em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-title, .desks > * { animation: none; }
+}
+
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--paper); }
+::-webkit-scrollbar-thumb { background: var(--ink); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">MVG&reg;</a>
+  <div class="nav-set">
+    <a href="index.html" class="nav-link" id="navBack">&larr; Back</a>
+  </div>
+</nav>
+
+<main class="sheet">
+  <h1 class="page-title">Contact</h1>
+
+  <div class="desks">
+    <section class="desk">
+      <span class="desk-side">In Front</span>
+      <span class="desk-craft">acting</span>
+      <span class="desk-label">Represented by</span>
+      <span class="desk-name">Andrea Lambsdorff</span>
+      <a class="desk-mail" href="mailto:info@agentur-lambsdorff.de">info@agentur-lambsdorff.de</a>
+    </section>
+
+    <section class="desk">
+      <span class="desk-side">Behind</span>
+      <span class="desk-craft">directing</span>
+      <span class="desk-label">Direct</span>
+      <span class="desk-name">Merlin von Garnier</span>
+      <a class="desk-mail" href="mailto:hello@merlinvongarnier.com">hello@merlinvongarnier.com</a>
+    </section>
+  </div>
+</main>
+
+<script>
+// Contact is reachable from every page, so Back should return you to the one
+// you came from rather than always to the gateway — but only when that is
+// somewhere on this site.
+(function () {
+  var back = document.getElementById('navBack');
+  var here = location.origin;
+  if (document.referrer && document.referrer.indexOf(here) === 0) {
+    back.addEventListener('click', function (e) {
+      e.preventDefault();
+      history.back();
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

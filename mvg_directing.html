@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#E9E5D4">
+<title>MVG® — Behind</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Async: a blocking stylesheet link means a stall at Google's end is a
+     blank white page for as long as it lasts. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap"></noscript>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --serif: 'Cormorant Garamond', serif;
+  /* The header and the scroll cue run in the landing page's face on every
+     page, so the frame around the work stays the same wherever you are. */
+  --nav-mono: 'IBM Plex Mono', monospace;
+  /* The title and the index: the poster's own serif. */
+  --index: var(--serif);
+
+  --paper:   #e9e5d4;
+  --ink:     #1c1a16;
+  --ink-dim: rgba(28, 26, 22, 0.34);
+  /* Per-project accents, taken only while that row is the selected one.
+     Held at a similar lightness so none of them jumps out ahead of the
+     others on the cream. */
+  --red:   oklch(52% 0.205 30);
+  --green: oklch(53% 0.135 152);
+  --pink:  oklch(60% 0.185 2);
+
+  --gutter: 6vw;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ── Poster geometry, measured off the reference (676x845) ──
+     Rows step 21.25px right for every 36.5px down. Tying the horizontal
+     step to the row pitch holds that angle at any size, so the cascade
+     keeps the same rake whatever the viewport does. */
+  --rake: 0.582;
+
+  /* Garamond's x-height is small, so it needs more point size than the mono
+     it replaced to read at the same optical size. */
+  --row-fs:  clamp(11px, 1.02vw, 15px);
+  --row-lh:  1.36;
+  /* The gap is also the headroom for the selected row to grow into: a row is
+     2 x 1.36em tall, so it gains 1.36em per side for every 1.0 of scale. At
+     1.20 that is 0.272em taken out of this gap, and 0.5em leaves a clear
+     0.228em still standing between the selected row and its neighbours. */
+  --row-gap: calc(var(--row-fs) * 0.5);
+  --pitch:   calc(var(--row-fs) * var(--row-lh) * 2 + var(--row-gap));
+  --step-x:  calc(var(--pitch) * var(--rake));
+
+  --list-w:   26em;     /* em of --row-fs; the rule runs down its midline */
+  /* The channel the rule runs down. It has to stay clear of the selected row
+     at 1.18, and of the italic category, which leans past its own box. */
+  --line-gap: 4.8em;
+  --mid:      0;        /* set from JS: half the row count, to centre the cascade */
+}
+
+html, body { height: 100%; }
+html { cursor: crosshair; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+}
+
+/* ── THE STILL: full bleed, full strength, under the type ── */
+.still {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.still.active { opacity: 1; }
+
+/* Same bed as the still, for works that carry a loop instead. Each loop gets
+   its own layer so moving between them is a crossfade and never a reload. */
+.video-bed { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+.still-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.still-video.active { opacity: 1; }
+
+.scroll-spacer { position: relative; z-index: 1; }
+
+
+/* ── NAV ──
+   One spec, repeated verbatim on every page: mono, 11px, 500, 0.1em, the
+   links uppercase at 0.6 and full on hover. Keep these numbers in step if any
+   of them changes. */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 22px var(--gutter);
+  font-family: var(--nav-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+.nav-logo { text-decoration: none; color: var(--ink); }
+
+/* Contact and Back sit together on the right, one hit area each. */
+.nav-set { display: flex; align-items: center; gap: 26px; }
+
+.nav-link {
+  text-decoration: none; color: var(--ink); text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.6; transition: opacity 0.2s; cursor: crosshair;
+  /* Padding gives the small type a hit area big enough to actually catch. */
+  padding: 12px 16px;
+  margin: -12px -16px;
+}
+.nav-link:hover, .nav-link:focus-visible { opacity: 1; outline: none; }
+
+/* ── THE SHEET ── */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.poster-title {
+  position: absolute;
+  left: var(--gutter);
+  top: 8.6vh;
+  font-family: var(--index);
+  font-size: clamp(26px, 3.1vw, 44px);
+  font-weight: 400;
+  letter-spacing: 0.035em;
+  line-height: 1;
+}
+
+/* The cascade is centred on its own middle, so the block sits in the page
+   rather than drifting right as rows are added. */
+.list-wrap {
+  position: absolute;
+  left: 0; right: 0;
+  top: 56%;
+  transform: translateY(-50%);
+  display: flex;
+  justify-content: center;
+}
+
+.list {
+  position: relative;
+  /* The rule sits at this box's midline; each side has room to run. */
+  width: var(--list-w);
+  font-family: var(--index);
+  font-size: var(--row-fs);
+  line-height: var(--row-lh);
+  /* Slide back by half the cascade so the block centres on itself. */
+  transform: translateX(calc(var(--step-x) * var(--mid) * -1));
+}
+
+/* Rows hang off the boundary, not off a fixed column: a long title runs
+   further left, the way the reference's venue lines do, instead of wrapping
+   and breaking the rhythm. */
+.row {
+  position: relative;
+  height: calc(var(--row-fs) * var(--row-lh) * 2);
+  margin-bottom: var(--row-gap);
+  transform: translateX(calc(var(--i) * var(--step-x)));
+  /* The `scale` property is applied after `transform`, so it scales the
+     cascade offset along with the row — the further down the staircase, the
+     further a selected row slides right, straight across the rule. Pivoting
+     on the row's own point on the diagonal instead of the box centre pins the
+     channel where it is and grows both halves away from the line. */
+  transform-origin: calc(50% + var(--i) * var(--step-x)) 50%;
+  color: var(--ink-dim);
+  transition: color 0.45s ease, scale 0.45s var(--ease);
+}
+
+/* The row you scroll onto grows and stays grown. The pop below is the
+   arrival; this is where it rests. */
+.row.sel {
+  color: var(--ink);
+  scale: 1.20;   /* under the 1.368 ceiling the gap above allows */
+  animation: pop 0.5s var(--ease);
+}
+
+/* Only takes its colour once it is the selected row; dimmed it stays with
+   the rest. Set per row from the works list. */
+.row.sel.accent { color: var(--row-accent); }
+
+/* The independent `scale` property, not a transform function: it composes
+   with the row's translateX instead of replacing it, so the cascade offset
+   survives the animation. Origin is the row's midline, so the row swells
+   around the rule. */
+@keyframes pop {
+  0%   { scale: 1; }
+  42%  { scale: 1.25; }
+  100% { scale: 1.20; }   /* lands on the resting size, so there is no snap */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row.sel { animation: none; }
+}
+
+.row-meta {
+  position: absolute;
+  top: 0;
+  right: calc(50% + var(--line-gap) / 2);
+  text-align: right;
+  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The title is the link. The sheet above is pointer-events: none, so hit
+   testing is switched back on here and nowhere else — the rest of the page
+   stays scrollable straight through. */
+.row-title {
+  letter-spacing: 0.03em;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: none;
+  pointer-events: auto;
+  cursor: url('cursor-hand.png') 12 1, pointer;
+  /* Enough hit area for small type, without disturbing the two-line box. */
+  padding: 4px 8px;
+  margin: -4px -8px;
+}
+
+.row-title:focus-visible { outline: none; }
+
+.row-cat {
+  letter-spacing: 0.06em;
+  font-style: italic;
+  /* The slant carries the last glyph past the box; hold it back off the rule. */
+  padding-right: 0.3em;
+  text-transform: lowercase;
+  opacity: 0.72;
+}
+
+.row-num {
+  position: absolute;
+  top: 0;
+  left: calc(50% + var(--line-gap) / 2);
+  white-space: nowrap;
+  letter-spacing: 0.05em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* The rule, drawn from the measured row boundaries after layout. */
+.rule {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.rule line {
+  stroke: var(--ink);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.scroll-hint {
+  position: fixed;
+  right: var(--gutter);
+  bottom: 24px;
+  z-index: 4;
+  /* Same small-label system as the header: it is a piece of chrome, not part
+     of the composition. */
+  font-family: var(--nav-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+  opacity: 0.45;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+@media (max-width: 700px) {
+  :root { --gutter: 8vw; --list-w: 22em; --line-gap: 2.4em; }
+}
+
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--paper); }
+::-webkit-scrollbar-thumb { background: var(--ink); }
+</style>
+</head>
+<body>
+
+<div class="still" id="still"></div>
+<!-- One layer per loop, built on demand. Nothing is fetched until you are
+     within one row of the work that needs it. -->
+<div class="video-bed" id="videoBed"></div>
+
+<nav>
+  <a href="index.html" class="nav-logo">MVG&reg;</a>
+  <div class="nav-set">
+    <a href="contact.html" class="nav-link">Contact</a>
+    <a href="index.html" class="nav-link">&larr; Back</a>
+  </div>
+</nav>
+
+<div class="sheet">
+  <h1 class="poster-title">Projects</h1>
+  <div class="list-wrap">
+    <div class="list" id="list">
+      <svg class="rule" id="rule" preserveAspectRatio="none"><line id="ruleLine" x1="0" y1="0" x2="0" y2="0"></line></svg>
+    </div>
+  </div>
+</div>
+
+<div class="scroll-hint" id="scrollHint">Scroll</div>
+
+<div class="scroll-spacer" id="scrollSpacer"></div>
+
+<audio id="clickSound" src="click-vinyl.flac" preload="auto"></audio>
+
+<script src="works.js"></script>
+
+<script>
+(function () {
+  // The project list lives in works.js — one file, read by this page and by
+  // every info page, so a project is only ever described in one place.
+  var works = window.WORKS;
+
+  // How far you scroll to move one row. Lower = more responsive.
+  var VH_PER_WORK = 30;
+
+  var still = document.getElementById('still');
+  var bed = document.getElementById('videoBed');
+  var list = document.getElementById('list');
+  var rule = document.getElementById('rule');
+  var ruleLine = document.getElementById('ruleLine');
+  var hint = document.getElementById('scrollHint');
+  var click = document.getElementById('clickSound');
+
+  // Warm the stills so the swap doesn't flash.
+  works.forEach(function (w) { if (w.img) new Image().src = w.img; });
+
+  // ── The loops ──
+  // One <video> per work, built the first time that work comes within reach
+  // and then kept. Sharing a single element meant every crossing ran load(),
+  // which empties the element while the next file arrives — that gap, at full
+  // opacity, is the blank box; the teardown and re-decode is the stutter.
+  // Separate layers make a swap a pure opacity change with no decoder work.
+  var layers = {};
+
+  function arm(i) {
+    if (layers[i]) return layers[i];
+    var w = works[i];
+    if (!w || !w.video) return null;
+
+    var v = document.createElement('video');
+    v.className = 'still-video';
+    v.muted = true;
+    v.loop = true;
+    v.playsInline = true;
+    // Attributes as well as properties: iOS reads these off the markup.
+    v.setAttribute('muted', '');
+    v.setAttribute('loop', '');
+    v.setAttribute('playsinline', '');
+    v.preload = 'auto';
+    v.src = w.video;
+
+    // Arriving with frames while this work is selected is what reveals it.
+    v.addEventListener('loadeddata', function () {
+      if (activeIndex === i) reveal(i);
+    });
+
+    bed.appendChild(v);
+    layers[i] = v;
+    return v;
+  }
+
+  // Bring layer i up and put every other one down. Called only once i has a
+  // frame to show, so the outgoing picture holds until there is something to
+  // replace it with — no still standing in as a placeholder, no empty frame.
+  function reveal(i) {
+    Object.keys(layers).forEach(function (k) {
+      var v = layers[k];
+      if (+k === i) {
+        v.classList.add('active');
+        v.play().catch(function () {});
+      } else {
+        v.classList.remove('active');
+        v.pause();
+      }
+    });
+    still.classList.remove('active');
+  }
+
+  function hideLoops() {
+    Object.keys(layers).forEach(function (k) {
+      layers[k].classList.remove('active');
+      layers[k].pause();
+    });
+  }
+
+  function release(v) {
+    v.pause();
+    v.removeAttribute('src');
+    v.load();
+  }
+
+  // Buffer the neighbours so the next loop is already there when you reach
+  // it, and hand back anything further than one row away — that caps us at
+  // three open decoders however long you scroll.
+  function manageWindow(i) {
+    arm(i - 1);
+    arm(i + 1);
+    Object.keys(layers).forEach(function (k) {
+      if (Math.abs(+k - i) > 1) {
+        release(layers[k]);
+        layers[k].remove();
+        delete layers[k];
+      }
+    });
+  }
+
+  var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 200); };
+
+
+  // ── Build the cascade ──
+  var rows = works.map(function (w, i) {
+    var row = document.createElement('div');
+    row.className = 'row';
+    row.style.setProperty('--i', i);
+    if (w.accent) {
+      row.classList.add('accent');
+      row.style.setProperty('--row-accent', w.accent);
+    }
+
+    var meta = document.createElement('span');
+    meta.className = 'row-meta';
+
+    // Clicking through to the project's own page. Scrolling is the preview;
+    // this is the way in.
+    var title = document.createElement('a');
+    title.className = 'row-title';
+    // A hash, not a query: clean-URL rewriting on a host (and `serve` in
+    // development) throws query strings away, and this has to survive being
+    // opened straight off disk too.
+    title.href = 'work.html#' + encodeURIComponent(w.slug);
+    title.textContent = w.title;
+
+    var cat = document.createElement('span');
+    cat.className = 'row-cat';
+    cat.textContent = w.category;
+
+    var num = document.createElement('span');
+    num.className = 'row-num';
+    num.textContent = (i + 1 < 10 ? '0' : '') + (i + 1);
+
+    meta.appendChild(title);
+    meta.appendChild(cat);
+    row.appendChild(meta);
+    row.appendChild(num);
+    list.appendChild(row);
+    return row;
+  });
+
+  // Centre the cascade on its own middle row.
+  list.style.setProperty('--mid', (works.length - 1) / 2);
+
+  document.getElementById('scrollSpacer').style.height =
+    (works.length * VH_PER_WORK + 100) + 'vh';
+
+  // ── The rule ──
+  // Measured rather than hard-coded: it runs down the middle of the channel
+  // between the two columns, so it stays true whatever the type does.
+  function drawRule() {
+    if (!rows.length) return;
+    var boxW = list.offsetWidth, boxH = list.offsetHeight;
+    if (!boxW) return;
+
+    // Layout geometry only — offsets, plus the row's own translate, which is a
+    // separate property from the selected row's `scale`. Measured rects would
+    // put the line's end out of true whenever the first or last row happened
+    // to be the selected one, and a scale big enough to see is big enough to
+    // drag the whole diagonal with it.
+    function boundary(row) {
+      var tx = 0;
+      var m = getComputedStyle(row).transform;
+      var parts = m && m !== 'none' ? m.match(/matrix\(([^)]+)\)/) : null;
+      if (parts) tx = parseFloat(parts[1].split(',')[4]) || 0;
+
+      var meta = row.querySelector('.row-meta');
+      var num = row.querySelector('.row-num');
+      return {
+        x: tx + (meta.offsetLeft + meta.offsetWidth + num.offsetLeft) / 2,
+        y: row.offsetTop + row.offsetHeight / 2
+      };
+    }
+
+    var a = boundary(rows[0]);
+    var b = boundary(rows[rows.length - 1]);
+    // Run past the first and last rows, as the reference does.
+    var k = rows.length > 1 ? 0.62 / (rows.length - 1) : 0;
+    var vx = b.x - a.x, vy = b.y - a.y;
+
+    rule.setAttribute('viewBox', '0 0 ' + boxW + ' ' + boxH);
+    rule.setAttribute('width', boxW);
+    rule.setAttribute('height', boxH);
+    ruleLine.setAttribute('x1', a.x - vx * k);
+    ruleLine.setAttribute('y1', a.y - vy * k);
+    ruleLine.setAttribute('x2', b.x + vx * k);
+    ruleLine.setAttribute('y2', b.y + vy * k);
+  }
+
+  // ── Selection ──
+  var activeIndex = -1;
+  var firstRun = true;
+
+  function setActive(i) {
+    if (i === activeIndex) return;
+    var w = works[i];
+
+    rows.forEach(function (r, n) { r.classList.toggle('sel', n === i); });
+
+    if (w.video) {
+      var v = arm(i);
+      // Ready already (the usual case, since neighbours are buffered ahead)?
+      // Swap now. If not, leave whatever is on screen up and let loadeddata
+      // do it — better to hold the last picture a moment than show a hole.
+      if (v.readyState >= 2) reveal(i);
+    } else {
+      hideLoops();
+      if (w.img) {
+        still.style.backgroundImage = 'url("' + w.img + '")';
+        still.style.backgroundPosition = w.focus || 'center';
+        still.classList.add('active');
+      } else {
+        still.classList.remove('active');
+      }
+    }
+
+
+    activeIndex = i;
+    idle(function () { manageWindow(i); });
+
+    if (!firstRun) {
+      click.currentTime = 0;
+      click.play().catch(function () {});
+    }
+    firstRun = false;
+  }
+
+  function update() {
+    var maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    var progress = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+    setActive(Math.min(works.length - 1, Math.floor(progress * works.length)));
+    hint.style.opacity = progress > 0.01 ? '0' : '';
+  }
+
+  // Hand the decoder and the buffer back when leaving the page. Holding a
+  // 1080p loop open while you're elsewhere is what evicts the landing page
+  // from Safari's back/forward cache and lands you on white.
+  window.addEventListener('pagehide', function () {
+    Object.keys(layers).forEach(function (k) { release(layers[k]); });
+  });
+
+  // Scroll fires far more often than the screen refreshes; coalescing to one
+  // frame means the class swaps and the rule maths run once per paint at most.
+  var queued = false;
+  window.addEventListener('scroll', function () {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () { queued = false; update(); });
+  }, { passive: true });
+  window.addEventListener('resize', function () { update(); drawRule(); });
+  update();
+  drawRule();
+
+  // The one call above can land before the list has a measurable box, and
+  // then nothing would ever recompute it. Watching the box instead catches
+  // every case that moves the boundaries: first layout, the face arriving,
+  // a resize, or the list itself changing length.
+  if (window.ResizeObserver) {
+    new ResizeObserver(drawRule).observe(list);
+  } else {
+    window.addEventListener('load', drawRule);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawRule);
+  }
+})();
+</script>
+
+</body>
+</html>

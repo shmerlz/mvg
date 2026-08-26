@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#F7F6F2">
+<title>MVG®</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Loaded async. A plain stylesheet link blocks the first paint until it
+     resolves, so any stall at Google's end shows a blank white page for as
+     long as the stall lasts. media="print" takes it off the critical path;
+     onload promotes it. display=swap already means text paints in the
+     fallback face and swaps, so nothing here waits on the network. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap"></noscript>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg:      #A8C8E8;
+  --brown:   #3D2B1A;
+  --white:   #FFFFFF;
+  --mono:    'IBM Plex Mono', monospace;
+  --folder:  #B8D8F0;
+  --folder-border: #7aaad0;
+  /* The same paper the In Front and project pages sit on — warm white, not
+     screen white. Keep these in step. */
+  --diag-bg: oklch(97.6% 0.004 95);
+  /* Colors lifted from the folder graphic's stacked file tabs */
+  --f1: #4CAF6B; /* green */
+  --f2: #3FA6C7; /* teal */
+  --f3: #8B7EDB; /* purple */
+  --f4: #E0A83D; /* yellow */
+  --f5: #E8823F; /* orange */
+  --f6: #5B93D1; /* folder blue */
+}
+
+html, body { height: 100%; }
+html { cursor: url('cursor-hand.png') 12 1, pointer; }
+
+/* Paper, not --bg: the visible page is the #split panel anyway, and Safari
+   tints its toolbar from this colour — so the meta theme-color above has to
+   match it. */
+body {
+  background: var(--diag-bg);
+  color: var(--brown);
+  font-family: var(--mono);
+  overflow: hidden;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  mix-blend-mode: multiply;
+}
+
+/* This grain sits over the whole viewport and blends, so the entire page is
+   one composited group. Safari sometimes restores a back/forward-cached page
+   without redrawing that group, and you get white. Nudging the opacity by
+   0.001 on restore forces a fresh frame; the change itself is invisible. */
+body.repaint::after { opacity: 0.041; }
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 40px;
+  /* backwards, not forwards-from-opacity:0 — the resting state is visible and
+     the animation only borrows opacity while it runs. If it never fires, this
+     is still on screen instead of invisible forever. */
+  animation: fadeIn 0.5s 0.2s ease backwards;
+  /* One spec, repeated verbatim on every page — see mvg_directing.html. */
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+.nav-logo {
+  text-decoration: none;
+  color: var(--brown);
+}
+
+.nav-set { display: flex; align-items: center; gap: 26px; }
+
+.nav-link {
+  text-decoration: none;
+  color: var(--brown);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+  padding: 12px 16px;
+  margin: -12px -16px;
+}
+.nav-link:hover, .nav-link:focus-visible { opacity: 1; outline: none; }
+
+/* ── DIAGRAM SECTION (the only page) ── */
+#split {
+  position: relative;
+  background: var(--diag-bg);
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(28px, 6vh, 72px);
+}
+
+/* Nothing drifts on its own — the page sits perfectly still until hovered. */
+
+.brand-title {
+  display: block;
+  font-family: var(--mono);
+  font-size: clamp(13px, 1.5vw, 19px);
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--brown);
+  text-decoration: none;
+  animation: fadeIn 0.7s 0.15s ease backwards;
+  transform-origin: center;
+  transition: transform 0.45s cubic-bezier(0.16,1,0.3,1);
+}
+
+.brand-title:hover {
+  transform: scale(1.1);
+}
+
+.brand-title .letter {
+  display: inline-block;
+  animation: snake 0.8s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.032s);
+  animation-play-state: paused;
+  transition: color 0.3s ease;
+}
+
+.brand-title:hover .letter { animation-play-state: running; }
+
+/* Each letter takes one color from the folder's stacked file tabs */
+.brand-title:hover .letter:nth-child(6n+1) { color: var(--f1); }
+.brand-title:hover .letter:nth-child(6n+2) { color: var(--f2); }
+.brand-title:hover .letter:nth-child(6n+3) { color: var(--f3); }
+.brand-title:hover .letter:nth-child(6n+4) { color: var(--f4); }
+.brand-title:hover .letter:nth-child(6n+5) { color: var(--f5); }
+.brand-title:hover .letter:nth-child(6n+6) { color: var(--f6); }
+
+@keyframes snake {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.4em); }
+}
+
+.diagram-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(50px, 7vw, 150px);
+  width: 100%;
+}
+
+.folder-link { display: block; }
+
+.folder-link.left  { order: 1; }
+.camera-floaty     { order: 2; }
+.folder-link.right { order: 3; }
+
+.folder-img {
+  display: block;
+  /* Base size is the pulled-back size the icons used to take on name hover. */
+  width: clamp(134px, 11.76vw, 235px);
+  height: auto;
+  transform-origin: center;
+  transition: transform 0.45s cubic-bezier(0.16,1,0.3,1);
+}
+
+/* Same pop the name gets on hover — nothing else on the page reacts. */
+.folder-link:hover .folder-img { transform: scale(1.1); }
+
+/* Camera: stays still, always facing left toward "In Front" (the very
+   first orientation used in this design). Hover-triggered flip/crossfade
+   kept below (disabled) so it can be switched back on later. */
+.camera-stage {
+  position: relative;
+  width: clamp(352px, 38vw, 627px);
+  aspect-ratio: 1570 / 1002;
+  flex-shrink: 0;
+}
+
+.camera-img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: center;
+  transition: transform 0.45s cubic-bezier(0.16,1,0.3,1);
+}
+
+.camera-idle {
+  width: 62%;
+  opacity: 0;
+  transform: rotate(90deg);
+}
+
+.camera-hover {
+  opacity: 1;
+  transform: none;
+}
+
+/* A little shake on the camera whenever either folder is hovered. */
+.folder-link.left:hover  ~ .camera-floaty .camera-stage,
+.folder-link.right:hover ~ .camera-floaty .camera-stage {
+  animation: cameraShake 0.4s ease-in-out;
+}
+
+@keyframes cameraShake {
+  0%   { transform: translate(0, 0) rotate(0); }
+  20%  { transform: translate(-1.8px, 1.2px) rotate(-0.8deg); }
+  40%  { transform: translate(1.8px, -1.2px) rotate(0.8deg); }
+  60%  { transform: translate(-1.2px, 0.6px) rotate(-0.5deg); }
+  80%  { transform: translate(1.2px, -0.6px) rotate(0.5deg); }
+  100% { transform: translate(0, 0) rotate(0); }
+}
+
+/* Hover-triggered camera flip/crossfade — disabled, kept for later re-enable:
+.folder-link.left:hover  ~ .camera-stage .camera-idle  { opacity: 0; }
+.folder-link.left:hover  ~ .camera-stage .camera-hover { opacity: 1; transform: none; }
+.folder-link.right:hover ~ .camera-stage .camera-idle  { opacity: 0; }
+.folder-link.right:hover ~ .camera-stage .camera-hover { opacity: 1; transform: scaleX(-1); }
+*/
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Water ripple on click */
+.ripple {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  margin-top: -6px;
+  border-radius: 50%;
+  border: 2px solid rgba(61,43,26,0.45);
+  background: radial-gradient(circle, rgba(168,200,232,0.4) 0%, rgba(168,200,232,0.15) 60%, transparent 100%);
+  pointer-events: none;
+  z-index: 99999;
+  animation: rippleExpand 0.65s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+
+@keyframes rippleExpand {
+  0%   { transform: scale(0);   opacity: 0.9; }
+  100% { transform: scale(9);   opacity: 0; }
+}
+
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--diag-bg); }
+::-webkit-scrollbar-thumb { background: var(--brown); }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-logo">MVG®</span>
+  <div class="nav-set">
+    <a href="contact.html" class="nav-link">Contact</a>
+  </div>
+</nav>
+
+<section id="split">
+  <div class="title-floaty">
+    <a href="about.html" class="brand-title" id="brandTitle" aria-label="Merlin von Garnier — About">
+      <span class="letter" style="--i:0">M</span><span class="letter" style="--i:1">e</span><span class="letter" style="--i:2">r</span><span class="letter" style="--i:3">l</span><span class="letter" style="--i:4">i</span><span class="letter" style="--i:5">n</span><span class="letter" style="--i:6">&nbsp;</span><span class="letter" style="--i:7">v</span><span class="letter" style="--i:8">o</span><span class="letter" style="--i:9">n</span><span class="letter" style="--i:10">&nbsp;</span><span class="letter" style="--i:11">G</span><span class="letter" style="--i:12">a</span><span class="letter" style="--i:13">r</span><span class="letter" style="--i:14">n</span><span class="letter" style="--i:15">i</span><span class="letter" style="--i:16">e</span><span class="letter" style="--i:17">r</span>
+    </a>
+  </div>
+  <div class="diagram-row">
+    <a href="mvg_acting.html" class="folder-link left" id="folderInFront" aria-label="In Front — Acting Portfolio">
+      <img src="folder-in-front.png" class="folder-img" alt="">
+    </a>
+    <a href="mvg_directing.html" class="folder-link right" id="folderBehind" aria-label="Behind — Directing Portfolio">
+      <img src="folder-behind.png" class="folder-img" alt="">
+    </a>
+    <div class="camera-floaty">
+      <div class="camera-stage">
+        <!-- The idle/flip variant is disabled (see .camera-* CSS above), so its
+             1.3MB image is not loaded. To bring the flip back, restore:
+             <img src="camera-idle.png" class="camera-img camera-idle" alt="Camera"> -->
+        <img src="camera-hover.png" class="camera-img camera-hover" alt="Camera">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Nothing plays on load — the page is silent until something is hovered.
+     preload is tuned by weight: the short blips are fetched eagerly so the
+     first hover is instant, the loops fetch headers only, and the 4.9MB
+     background track waits until it's actually needed. Loading all of these
+     eagerly was stalling the page on a cold cache. -->
+<audio id="audioInFrontCheck" src="infront-check.mp3"      preload="auto"></audio>
+<audio id="audioInFrontLoop"  src="merlin-name-sound.mp3"  preload="metadata" loop></audio>
+<audio id="audioBehindCheck"  src="behind-check.mp3"       preload="auto"></audio>
+<audio id="audioBehindLoop"   src="behind-loop.mp3"        preload="metadata" loop></audio>
+<audio id="audioNameLoop"     src="background.mp3"         preload="none"     loop></audio>
+
+<script>
+// Coming back from a folder page, Safari may serve this page out of its
+// back/forward cache. Two things need handling on that path.
+(function () {
+  // 1. Force a repaint. See body.repaint::after.
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    document.body.classList.add('repaint');
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        document.body.classList.remove('repaint');
+      });
+    });
+  });
+
+  // 2. Silence everything on the way out. Clicking a folder navigates while
+  //    the pointer is still on it, so mouseleave never fires and its loop
+  //    would otherwise carry over into the next page.
+  window.addEventListener('pagehide', function () {
+    var all = document.getElementsByTagName('audio');
+    for (var i = 0; i < all.length; i++) all[i].pause();
+  });
+})();
+
+// Water ripple on every click, anchored at the click position.
+(function () {
+  document.addEventListener('click', function (e) {
+    var ripple = document.createElement('div');
+    ripple.className = 'ripple';
+    ripple.style.left = e.clientX + 'px';
+    ripple.style.top = e.clientY + 'px';
+    document.body.appendChild(ripple);
+    ripple.addEventListener('animationend', function () {
+      ripple.remove();
+    });
+  });
+})();
+
+// Folder hover audio: a short "check" blip on hover-enter, plus a looping
+// theme for as long as that folder is hovered.
+(function () {
+  function wire(linkId, checkId, loopId) {
+    var link = document.getElementById(linkId);
+    var check = document.getElementById(checkId);
+    var loop = document.getElementById(loopId);
+    link.addEventListener('mouseenter', function () {
+      check.currentTime = 0;
+      check.play().catch(function () {});
+      loop.currentTime = 0;
+      loop.play().catch(function () {});
+    });
+    link.addEventListener('mouseleave', function () {
+      loop.pause();
+    });
+  }
+  wire('folderInFront', 'audioInFrontCheck', 'audioInFrontLoop');
+  wire('folderBehind', 'audioBehindCheck', 'audioBehindLoop');
+})();
+
+// Title hover audio: no blip — just the background track, looping from the
+// top for as long as the name is hovered.
+(function () {
+  var title = document.getElementById('brandTitle');
+  var sound = document.getElementById('audioNameLoop');
+  title.addEventListener('mouseenter', function () {
+    sound.currentTime = 0;
+    sound.play().catch(function () {});
+  });
+  title.addEventListener('mouseleave', function () {
+    sound.pause();
+  });
+})();
+</script>
+
+</body>
+</html>

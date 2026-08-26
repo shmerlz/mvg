@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#F7F6F2">
+<title>MVG® — In Front</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Async: a blocking stylesheet link means a stall at Google's end is a
+     blank white page for as long as it lasts. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Jost:wght@200;300;400&family=IBM+Plex+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Jost:wght@200;300;400&family=IBM+Plex+Mono:wght@400;500&display=swap"></noscript>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* Same paper, ink and faces as the project pages — see work.html. */
+:root {
+  --sans:     'Jost', 'Century Gothic', sans-serif;
+  --mono:     'Courier Prime', 'Courier New', monospace;
+  --nav-mono: 'IBM Plex Mono', monospace;
+
+  --paper:    oklch(97.6% 0.004 95);
+  --ink:      oklch(17% 0.012 95);
+  --ink-mid:  oklch(17% 0.012 95 / 0.58);
+  --ink-dim:  oklch(17% 0.012 95 / 0.32);
+  --rule:     oklch(17% 0.012 95 / 0.18);
+
+  --gutter: 5vw;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html { min-height: 100%; cursor: crosshair; }
+
+body {
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--mono);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Paper tooth. Plain opacity, deliberately no mix-blend-mode: a blended
+   full-viewport layer is what used to strand this site on a white screen
+   coming out of the back/forward cache. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* ── NAV ── */
+/* One spec, repeated verbatim on every page — see mvg_directing.html. */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 200;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 22px var(--gutter);
+  font-family: var(--nav-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  background: linear-gradient(var(--paper) 62%, transparent);
+}
+
+.nav-logo { text-decoration: none; color: var(--ink); }
+
+.nav-set { display: flex; align-items: center; gap: 26px; }
+
+.nav-link {
+  text-decoration: none; color: var(--ink); text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.6; transition: opacity 0.2s; cursor: crosshair;
+  /* Padding gives the small type a hit area big enough to actually catch. */
+  padding: 12px 16px;
+  margin: -12px -16px;
+}
+.nav-link:hover, .nav-link:focus-visible { opacity: 1; outline: none; }
+
+/* The sound switch is a button, not a link — same type, no chrome of its own. */
+.nav-sound {
+  font: inherit;
+  background: none;
+  border: 0;
+  color: var(--ink);
+}
+
+/* ── STAGE ──
+   The photograph sets the width of its own column: no crop box, no frame.
+   The wall behind him is near-white, so it dissolves into the page instead
+   of sitting on it as a rectangle. */
+.stage {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+}
+
+.portrait {
+  display: block;
+  height: 100vh;
+  width: auto;
+  filter: contrast(1.02);
+}
+
+/* ── THE TEXT ── */
+.copy {
+  align-self: center;
+  padding: 12vh var(--gutter) 12vh 6vw;
+  max-width: 54ch;
+}
+
+/* Each block lifts in on load. `backwards`, never `forwards` from opacity 0:
+   the resting state is visible, and the animation only borrows opacity while
+   it runs — if it never fires, the text is still on the page. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+}
+.copy > * { animation: rise 0.75s var(--ease) backwards; }
+.copy > *:nth-child(1) { animation-delay: 0.05s; }
+.copy > *:nth-child(2) { animation-delay: 0.16s; }
+
+/* No heading above it, so the text opens the column: a step up in size to
+   carry that on its own, and the measure held tight so it still reads. */
+.bio {
+  font-family: var(--mono);
+  font-size: clamp(13px, 0.98vw, 17px);
+  line-height: 1.85;
+  white-space: pre-line;      /* blank lines become paragraphs */
+}
+
+.rep {
+  margin-top: 5.4vh;
+  padding-top: 1.4em;
+  border-top: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: clamp(11px, 0.8vw, 14px);
+  line-height: 1.7;
+}
+
+.rep-label {
+  display: block;
+  font-family: var(--nav-mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  margin-bottom: 0.9em;
+}
+
+.rep-name { display: block; }
+
+.rep-mail {
+  display: inline-block;
+  margin-top: 0.15em;
+  color: var(--ink-mid);
+  text-decoration: none;
+  cursor: url('cursor-hand.png') 12 1, pointer;
+  /* Drawn rather than underlined, so it sits clear of the descenders. */
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition: color 0.3s ease, background-size 0.35s var(--ease);
+}
+.rep-mail:hover, .rep-mail:focus-visible {
+  color: var(--ink);
+  background-size: 100% 1px;
+  outline: none;
+}
+
+@media (max-width: 900px) {
+  :root { --gutter: 7vw; }
+  .stage {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+  .portrait { height: 62vh; width: 100%; object-fit: cover; object-position: 50% 22%; }
+  .copy { padding: 7vh var(--gutter) 12vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy > * { animation: none; }
+}
+
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--paper); }
+::-webkit-scrollbar-thumb { background: var(--ink); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">MVG&reg;</a>
+  <div class="nav-set">
+    <button type="button" class="nav-link nav-sound" id="soundToggle" aria-pressed="true">Mute</button>
+    <a href="contact.html" class="nav-link">Contact</a>
+    <a href="index.html" class="nav-link">&larr; Back</a>
+  </div>
+</nav>
+
+<audio id="bgMusic" src="behindbackground.mp3" loop preload="auto"></audio>
+
+<div class="stage">
+  <img src="portrait-infront.jpg" class="portrait" alt="Merlin von Garnier">
+
+  <div class="copy">
+    <p class="bio">Merlin has finished his training at the prestigious Bow Street Academy in Dublin, Ireland.
+
+As of now Merlin has worked on a multitude of roles from supporting to lead on productions including HBO, Netflix and Apple TV+.</p>
+
+    <div class="rep">
+      <span class="rep-label">Represented by</span>
+      <span class="rep-name">Andrea Lambsdorff</span>
+      <a class="rep-mail" href="mailto:info@agentur-lambsdorff.de">info@agentur-lambsdorff.de</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var music = document.getElementById('bgMusic');
+  var toggle = document.getElementById('soundToggle');
+
+  var LEVEL = 0.45;      // never at full: it sits under the page, not on it
+  var on = true;
+  var ramp = null;
+  var rampId = 0;
+
+  // Fade rather than cut. Starting a track at full volume on page load is a
+  // slap; this walks it up over a couple of seconds.
+  //
+  // Two guards, both load-bearing. The token retires a ramp that was already
+  // dispatched when the next one cancelled it — cancelAnimationFrame cannot
+  // recall a callback the browser has queued. And the value is clamped:
+  // interpolation lands a hair outside [0,1] on the last frame, and `volume`
+  // throws on that rather than rounding, which killed the fade mid-way and
+  // left the track playing silently.
+  function fadeTo(target, ms, done) {
+    cancelAnimationFrame(ramp);
+    var mine = ++rampId;
+    var from = music.volume, t0 = performance.now();
+    (function step(now) {
+      if (mine !== rampId) return;
+      var k = ms > 0 ? Math.min(1, Math.max(0, (now - t0) / ms)) : 1;
+      music.volume = Math.min(1, Math.max(0, from + (target - from) * k));
+      if (k < 1) ramp = requestAnimationFrame(step);
+      else if (done) done();
+    })(t0);
+  }
+
+  function begin(ms) {
+    music.volume = 0;
+    var p = music.play();
+    if (p && p.catch) {
+      return p.then(function () { fadeTo(LEVEL, ms); return true; })
+              .catch(function () { return false; });
+    }
+    fadeTo(LEVEL, ms);
+    return Promise.resolve(true);
+  }
+
+  // Browsers refuse to start audio before the visitor has touched the page.
+  // If the first attempt is blocked, wait for any gesture and go then — no
+  // prompt, no "click to enable", it simply starts when they arrive.
+  function armGesture() {
+    var events = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+    function go() {
+      events.forEach(function (e) { window.removeEventListener(e, go); });
+      if (on) begin(1400);
+    }
+    events.forEach(function (e) { window.addEventListener(e, go, { passive: true }); });
+  }
+
+  begin(2200).then(function (started) { if (!started) armGesture(); });
+
+  toggle.addEventListener('click', function () {
+    on = !on;
+    toggle.textContent = on ? 'Mute' : 'Sound';
+    toggle.setAttribute('aria-pressed', String(on));
+    if (on) {
+      music.play().catch(function () {});
+      fadeTo(LEVEL, 700);
+    } else {
+      fadeTo(0, 450, function () { music.pause(); });
+    }
+  });
+
+  // Nothing should still be playing once you have left the page.
+  window.addEventListener('pagehide', function () { music.pause(); });
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted && on) { music.play().catch(function () {}); }
+  });
+})();
+</script>
+
+</body>
+</html>

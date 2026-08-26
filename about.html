@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#FFFFFF">
+<title>MVG® — About</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Async: a blocking stylesheet link means a stall at Google's end is a
+     blank white page for as long as it lasts. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"></noscript>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --serif: 'Cormorant Garamond', serif;
+  /* The header runs in the landing page's face on every page. */
+  --nav-mono: 'IBM Plex Mono', monospace;
+  --paper: #F3ECDD;
+  --gold:  #E0A83D;
+  /* Sampled from the outer edge of ABOUTME.png — the cloth's own red. */
+  --cloth: #792a17;
+}
+
+html, body { height: 100%; }
+html { cursor: url('cursor-hand.png') 12 1, pointer; }
+
+body {
+  background: #0a0a0a;
+  color: var(--paper);
+  font-family: var(--serif);
+  overflow: hidden;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 200;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 40px;
+}
+
+/* One spec, repeated verbatim on every page — see mvg_directing.html. */
+nav {
+  font-family: var(--nav-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+.nav-logo {
+  text-decoration: none;
+  color: var(--paper);
+}
+
+.nav-set { display: flex; align-items: center; gap: 26px; }
+
+.nav-link {
+  text-decoration: none;
+  color: var(--paper);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+  padding: 12px 16px;
+  margin: -12px -16px;
+}
+.nav-link:hover, .nav-link:focus-visible { opacity: 1; outline: none; }
+
+/* ── BACKGROUND ──
+   The still is not a texture, it is the writing: the bio is embossed into the
+   cloth. So it is never cropped. `contain` keeps every line on screen at any
+   shape of window, and the page sits on the cloth's own colour — sampled from
+   the outer edge of the plate — so the area around it reads as more cloth
+   rather than as a letterbox.
+
+   `isolation: isolate` matters: it confines the blend below to this layer.
+   A blended group spanning the whole page is what used to strand this site on
+   a white screen coming out of Safari's back/forward cache. */
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  isolation: isolate;
+  background-color: var(--cloth);
+}
+
+/* The cloth, carried out past the plate. A flat colour left a visible step
+   where it met the weave — the plate is vignetted, so no single value matches
+   all four edges. This is the same photograph, filled and thrown out of
+   focus, so the colour and the grain of the fabric continue instead of
+   stopping at a line. Scaled up past the frame so the blur has no edge. */
+.bg-fill {
+  position: absolute;
+  inset: 0;
+  background: url("about-bg.jpg") center / cover no-repeat;
+  filter: blur(26px);
+  transform: scale(1.12);
+}
+
+/* The plate is cropped so the writing sits dead centre of it — 80px of cloth
+   above, 80px below, measured off the gold. `cover` centres what it crops, so
+   whatever the window does to the top and bottom it does equally, and the
+   space above and under the writing stays matched at every size.
+
+   With that margin the crop never reaches a letter between a 1.19:1 and a
+   2.29:1 window, which is every ordinary screen. So the plate goes full
+   bleed. */
+.bg-plate {
+  position: absolute;
+  inset: 0;
+  background: url("about-bg.jpg") center / cover no-repeat;
+}
+
+/* Outside that range the crop starts eating the writing — a portrait window
+   takes the first words off the left, an ultrawide monitor shaves the top and
+   bottom lines. Either way the whole plate is shown instead, and the blurred
+   fill behind it carries the cloth out to the edges. */
+@media (max-aspect-ratio: 6 / 5), (min-aspect-ratio: 9 / 4) {
+  .bg-plate { background-size: contain; }
+}
+
+/* Real dust and scratches, screened over the plate: the specks carry, the
+   dark of the frame does not. */
+.bg-dust {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  mix-blend-mode: screen;
+  opacity: 0.34;
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+
+<div class="bg">
+  <div class="bg-fill"></div>
+  <div class="bg-plate"></div>
+  <video class="bg-dust" id="bgDust" src="dust-scratches.mp4" autoplay muted loop playsinline></video>
+</div>
+
+<nav>
+  <a href="index.html" class="nav-logo">MVG®</a>
+  <div class="nav-set">
+    <a href="contact.html" class="nav-link">Contact</a>
+    <a href="index.html" class="nav-link">← Back</a>
+  </div>
+</nav>
+
+<script>
+// This page holds a loop in an open decoder. Leaving that alive while you're
+// on another page is what pushes Safari over its memory budget, and the first
+// thing it drops is the landing page sitting in the back/forward cache —
+// which is why coming back from here used to land on white. Hand the buffer
+// and the decoder back on the way out, rebuild them on the way in.
+(function () {
+  var v = document.getElementById('bgDust');
+  var src = v.getAttribute('src');
+  var releasing = false;
+
+  // Tearing the source out fires a synthetic error; that one is expected.
+  v.addEventListener('error', function (e) {
+    if (releasing) e.stopImmediatePropagation();
+  }, true);
+
+  window.addEventListener('pagehide', function () {
+    releasing = true;
+    v.pause();
+    v.removeAttribute('src');
+    v.load();
+  });
+
+  window.addEventListener('pageshow', function () {
+    if (v.getAttribute('src')) return;
+    releasing = false;
+    v.setAttribute('src', src);
+    v.load();
+    v.play().catch(function () {});
+  });
+})();
+</script>
+
+</body>
+</html>
